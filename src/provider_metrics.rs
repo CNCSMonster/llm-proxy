@@ -2,7 +2,7 @@
 //!
 //! In-memory counters, multi-window filtering, and sampling ring buffers,
 //! exposed via `GET /admin/metrics` with snapshot persistence to SQLite.
-//! Per ADR-038: `UsageRecord` is untouched — these are aggregate diagnostics,
+//! `UsageRecord` is untouched — these are aggregate diagnostics,
 //! not per-request properties.
 //!
 //! Design: bounded cost — O(1) recording per request (counters plus

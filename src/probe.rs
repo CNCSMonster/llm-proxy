@@ -39,11 +39,11 @@ pub fn probe_body_with_auth(plan: &ExecutionPlan, _auth: Option<&ResolvedAuth>) 
                 "max_output_tokens": PROBE_MAX_OUTPUT_TOKENS,
                 "stream": false
             });
-            // Reuse the runtime egress adaptation (ADR-017) so the
+            // Reuse the runtime egress adaptation so the
             // probe body matches what the proxy actually sends upstream.
             crate::convert::apply_responses_egress_compat(&mut body, &plan.compat, plan.store);
 
-            // Apply adapter conversion for derived endpoints (ADR-017 compliance)
+            // Apply adapter conversion for derived endpoints
             // If the provider uses an adapter (e.g., ChatCompletionsFromResponses),
             // convert the Responses body to the target protocol format.
             match plan.adapter() {
@@ -79,7 +79,7 @@ pub const ANTHROPIC_USER_AGENT: &str = "anthropic-typescript/0.39.0";
 pub const OPENAI_USER_AGENT: &str = "OpenAI/Python 1.65.0";
 
 pub fn apply_protocol_headers(plan: &ExecutionPlan, request: RequestBuilder) -> RequestBuilder {
-    // ADR-017: 统一遵循各协议官方客户端真实标准 UA，
+    // 统一遵循各协议官方客户端真实标准 UA，
     // 严禁使用自曝代理或探测器身份的 User-Agent（如 llm-proxy 或 connectivity-probe），
     // 避免触发风控或百炼 Coding Plan 等端点的 agent 检测（如 405 "only available for Coding Agents"）。
     match plan.source_protocol {
@@ -295,7 +295,7 @@ mod tests {
                 .to_str()
                 .expect("valid utf-8 User-Agent");
 
-            // ADR-017: 绝不能出现自曝特征
+            // 绝不能出现自曝特征
             assert!(
                 !ua.contains("llm-proxy"),
                 "User-Agent for {proto:?} must never expose 'llm-proxy', got: {ua}"

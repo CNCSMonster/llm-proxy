@@ -797,7 +797,7 @@ impl StateDirs {
         }
     }
 
-    /// Test: inject temporary root (ADR-027 §39 — no set_var).
+    /// Test: inject temporary root (isolated test root — no `set_var`).
     pub fn for_test(tempdir: &Path) -> Self {
         Self {
             state_dir: tempdir.join("state"),

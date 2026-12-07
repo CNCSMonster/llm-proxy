@@ -5,7 +5,7 @@ use super::shared::*;
 
 /// Convert Responses API request to Chat Completions format.
 ///
-/// Note: `previous_response_id` is silently dropped (ADR-036).
+/// Note: `previous_response_id` is silently dropped.
 /// This field requires `store=true` to work, but llm-proxy defaults to `store=false`.
 /// Clients (Codex, OpenAI SDK) don't send this field by default.
 ///

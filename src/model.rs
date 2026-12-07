@@ -3110,7 +3110,7 @@ openai_chat_providers = [
         assert_eq!(model2.cooldown, None);
     }
 
-    /// 字段写入路径不变式（ADR-031）:
+    /// 字段写入路径不变式:
     /// Verifies that EVERY field in `ModelConfig` is either:
     /// 1. Handled in `SetModelOptions` (and CLI `model set` flags), OR
     /// 2. Explicitly exempted with documented rationale.

@@ -5548,8 +5548,8 @@ allowed_models = ["deepseek-v3"]
     }
 
     #[tokio::test]
-    async fn model_set_request_serde_and_handler_adr031_contract() {
-        // ADR-031: Verify shared wire contract between AdminServerClient and ModelSetRequest
+    async fn model_set_request_serde_and_handler_wire_contract() {
+        // Verify shared wire contract between AdminServerClient and ModelSetRequest
         let options = crate::model::SetModelOptions {
             description: Some("My test model".to_string()),
             clear_description: false,

@@ -824,7 +824,7 @@ fn models_for_protocol(cfg: &Config, protocol: Protocol) -> Vec<LaunchModel<'_>>
 
 fn pi_model(cfg: &Config, protocol: Protocol, entry: &LaunchModel<'_>) -> PiModel {
     // Launch metadata uses the *effective* vocabulary: the model's own table, the
-    // one inherited from its bound provider (ADR-034 §2 / spec.md §5.2.6), or — for
+    // one inherited from its bound provider, or — for
     // a routing model — its route levels.
     let id = entry.id;
     let model = entry.model;
@@ -923,7 +923,7 @@ fn pi_thinking_level_map(
             Some(level.to_string())
         }
     };
-    // Close intent is not a table entry (ADR-034 §1: `none`/`disabled` do not go through
+    // Close intent is not a table entry (`none`/`disabled` do not go through
     // the activity-level gate), so Pi `off` is derived from policy: it is available
     // unless the deployment forces thinking on.
     // a routing model has no `none` route — advertising `off = "none"`

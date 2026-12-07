@@ -330,7 +330,7 @@ fn anthropic_usage_from_responses(usage: Option<&Value>) -> Value {
 
 /// Convert Responses API request to Anthropic Messages format.
 ///
-/// Note: `previous_response_id` is silently dropped (ADR-036).
+/// Note: `previous_response_id` is silently dropped.
 /// This field requires `store=true` to work, but llm-proxy defaults to `store=false`.
 /// Clients (Codex, OpenAI SDK) don't send this field by default.
 pub fn responses_to_anthropic(mut req: Value, upstream_model: &str) -> Result<Value> {

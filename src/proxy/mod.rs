@@ -2255,7 +2255,7 @@ async fn token_usage_history_handler(
         }
     };
 
-    // 7. Build response with whitelist defense (ADR-038)
+    // 7. Build response with whitelist defense
 
     let mut consolidated: Vec<crate::usage_stats::HistoryGroup> = Vec::new();
     for g in result.groups {
@@ -4042,7 +4042,7 @@ fn persistent_all_cooling_response(
 
 /// Returns whether cooling candidates should be skipped, or a local 503 when
 /// every candidate is in a persistent cooldown. Transient all-cooling still
-/// probes (ADR-005). An empty candidate list is a configuration error.
+/// probes. An empty candidate list is a configuration error.
 /// §3.1: token-scoped cooldowns are checked too — when every
 /// candidate is cooling *for this token*, the requester sees the same
 /// all-cooling/Retry-After shape, but no other user of those providers does.

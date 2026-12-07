@@ -260,7 +260,7 @@ pub(super) fn resolve_request_candidates(
         );
         return Err(Box::new(err(StatusCode::BAD_REQUEST, &msg)));
     }
-    // Check requested level against the effective reasoning_levels table (ADR-034).
+    // Check requested level against the effective reasoning_levels table.
     // Close intent (none/disabled) does NOT go through table gating.
     // `minimal` is a Chat/Responses-only level with no Anthropic counterpart; when the
     // table has no `minimal` row it is gated as `low` (its default mapping), so the
@@ -370,7 +370,7 @@ impl ThinkingIntent {
 pub(super) fn extract_thinking_intent(protocol: Protocol, body: &Value) -> ThinkingIntent {
     let mut intent = ThinkingIntent::default();
     // A level is always an intensity request (`has_level`). Whether it also counts as a
-    // *switch* signal is protocol-dependent (ADR-034 §3a):
+    // *switch* signal is protocol-dependent:
     // - Chat / Responses have no separate switch field, so `reasoning_effort` is their
     //   only thinking control and implies on (`!= none`) or off (`none`).
     // - Anthropic's `output_config.effort` is an independent knob ("thinking 开不开都能
@@ -504,7 +504,7 @@ pub(super) fn body_with_default_reasoning(
     if model.force_no_think == Some(true)
         || (model.default_think == Some(false) && !intent.explicit_on())
     {
-        // force_no_think + default level → disabled + output_config.effort (ADR-034).
+        // force_no_think + default level → disabled + output_config.effort.
         if model.force_no_think == Some(true)
             && let Some(default_level) = model.default_reasoning_level.as_deref()
             && protocol == Protocol::Anthropic
@@ -590,7 +590,7 @@ pub(super) fn body_with_mapped_reasoning(
         return Ok(body_without_reasoning(protocol, body));
     }
 
-    // §5.2.2 rule 5 / ADR-034 §3: force-on materialization.
+    // Force-on materialization:
     // When `default_reasoning_level` is set, the on-expression is that configured
     // level. When absent (e.g. Claude force_think without level control), the
     // converter injects the upstream thinking config — nothing to do here.
@@ -647,7 +647,7 @@ fn reject_conflicting_anthropic_disabled(
     if thinking.get("type").and_then(Value::as_str) != Some("disabled") {
         return Ok(());
     }
-    // disabled + output_config.effort is LEGAL (ADR-034 §3a).
+    // disabled + output_config.effort is LEGAL.
     // Still reject disabled + non-protocol fields inside thinking object.
     if let Some(field) = ["effort", "level", "budget_tokens"]
         .into_iter()
@@ -670,7 +670,7 @@ fn reject_anthropic_non_protocol_fields(
     protocol: Protocol,
     body: &Value,
 ) -> Result<(), ThinkingError> {
-    // enable_thinking is rejected for ALL ingress protocols (ADR-034 §4).
+    // enable_thinking is rejected for ALL ingress protocols.
     if body.get("enable_thinking").is_some() {
         return Err(ThinkingError::Client(
             "enable_thinking is not a protocol field; remove it from the request".to_string(),
@@ -766,7 +766,7 @@ pub(super) fn mapped_reasoning_api_value(
     level: &str,
 ) -> Result<Option<String>> {
     let cfg = state.config();
-    // Whole-table override (ADR-034 §2): the Model's own table replaces the bound
+    // Whole-table override: the Model's own table replaces the bound
     // provider's table entirely; it only falls back when the Model declares none.
     let effective_table = cfg.effective_reasoning_levels(model_id);
 
@@ -923,8 +923,8 @@ pub(super) fn apply_disabled_thinking_egress(
         return body;
     };
 
-    // Off-expression dialect comes from the *target native endpoint's* compat
-    // (ADR-034 §5). `chat_reasoning_off_format` is a retired 053-era key that no
+    // Off-expression dialect comes from the *target native endpoint's* compat.
+    // `chat_reasoning_off_format` is a retired legacy key that no
     // longer drives cross-protocol off-expression selection.
     match plan.compat.thinking_format.as_deref() {
         Some("deepseek" | "mimo-thinking-toggle" | "anthropic-thinking") => {

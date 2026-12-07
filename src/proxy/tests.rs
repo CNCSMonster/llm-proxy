@@ -2083,7 +2083,7 @@ fn reasoning_level_none_bypasses_table_gating_as_disabled_intent() {
     let mut cfg = config::default_deepseek_config();
     let model = cfg.models.get_mut("deepseek-v4-flash-lp").unwrap();
     // Table only declares "high"; requesting "none" should NOT be rejected
-    // because "none" is treated as disabled intent, not a table level (ADR-034).
+    // because "none" is treated as disabled intent, not a table level.
     model.reasoning_levels = Some(vec![config::ReasoningLevelEntry::new("high", None)]);
     let state = AppState::new_in_memory(cfg);
     let plan = test_execution_plan("http://127.0.0.1:1/chat/completions".to_string());
@@ -2127,7 +2127,7 @@ fn force_on_materializes_qwen_on_expression() {
 
 #[test]
 fn force_on_materializes_configured_default_level() {
-    // ADR-034 §3 + spec.md §5.2: force-on must express the configured default level.
+    // Force-on must express the configured default level.
     // A standard (non-toggle) endpoint is no longer a config error.
     let mut cfg = config::default_deepseek_config();
     cfg.models
@@ -2251,7 +2251,7 @@ fn disabled_thinking_intent_does_not_inject_deepseek_format_for_stepfun() {
 
 #[test]
 fn chat_reasoning_off_format_no_longer_drives_off_expression() {
-    // ADR-034 §5: the retired 053-era `chat_reasoning_off_format` key is ignored.
+    // The retired legacy `chat_reasoning_off_format` key is ignored.
     // It must still load (whitelist retained), but the target native endpoint's
     // `compat.thinking_format` decides the off dialect.
     let mut cfg = config::default_deepseek_config();
@@ -2323,7 +2323,7 @@ fn strip_vendor_signatures_removes_responses_reasoning_signature() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ADR-034 acceptance matrix for the 4.6+ effort conversion.
+// Acceptance matrix for the 4.6+ effort conversion.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Anthropic ingress body with `thinking` and optional `output_config`.
@@ -2651,7 +2651,7 @@ fn adaptive_without_level_under_default_off_is_egress_aware() {
     assert_eq!(responses["thinking"]["type"], "disabled");
 }
 
-/// ADR-034 §2: the Model table replaces the Provider table wholesale. A level that
+/// The Model table replaces the Provider table wholesale. A level that
 /// exists only in the Provider table must be rejected, not silently accepted.
 #[test]
 fn model_table_overrides_provider_table_without_per_row_merge() {
@@ -2670,7 +2670,7 @@ fn model_table_overrides_provider_table_without_per_row_merge() {
     );
 }
 
-/// ADR-034 §5: two bound providers that both declare a vocabulary cannot both apply.
+/// Two bound providers that both declare a vocabulary cannot both apply.
 #[test]
 fn model_bound_to_two_tabled_providers_is_a_config_error() {
     let mut cfg = config::default_deepseek_config();
@@ -2694,7 +2694,7 @@ fn model_bound_to_two_tabled_providers_is_a_config_error() {
     );
 }
 
-/// ADR-034 §5: exactly one tabled provider plus untabled bindings is not an error —
+/// Exactly one tabled provider plus untabled bindings is not an error —
 /// the untabled binding simply declares no vocabulary.
 #[test]
 fn model_bound_to_one_tabled_provider_is_accepted() {
@@ -2716,7 +2716,7 @@ fn model_bound_to_one_tabled_provider_is_accepted() {
         .expect("one tabled provider among untabled bindings is fine");
 }
 
-/// ADR-034 §2 / §8.19f: a Provider-inherited vocabulary gates and rejects exactly like a
+/// A Provider-inherited vocabulary gates and rejects exactly like a
 /// Model table — an unlisted level is a client 400, never a late 500.
 #[test]
 fn provider_inherited_table_gates_levels_at_resolution() {
@@ -2747,7 +2747,7 @@ fn provider_inherited_table_gates_levels_at_resolution() {
     );
 }
 
-/// ADR-034 §8.19c: `default_reasoning_level` is validated against the *effective* table,
+/// `default_reasoning_level` is validated against the *effective* table,
 /// including a Provider-inherited one — not only against the Model's own table.
 #[test]
 fn default_level_is_validated_against_provider_inherited_table() {
@@ -2977,7 +2977,7 @@ fn candidate_thinking_rebuilds_from_original_request_not_shared_defaults() {
 
 #[test]
 fn candidate_force_on_materializes_default_level_per_dialect() {
-    // ADR-034 §3: force-on always expresses the configured default level. A dialect
+    // Force-on always expresses the configured default level. A dialect
     // whose only on-expression is a toggle gets both the toggle and the level.
     let mut cfg = config::default_deepseek_config();
     cfg.models

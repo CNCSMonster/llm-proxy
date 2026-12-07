@@ -900,7 +900,7 @@ impl CompatConfig {
         self.must_not_store.unwrap_or(false)
     }
 }
-/// A reasoning-level entry in the unified `reasoning_levels` table (ADR-034).
+/// A reasoning-level entry in the unified `reasoning_levels` table.
 ///
 /// Supports Cargo-dependency-style compact syntax via `#[serde(untagged)]`:
 /// - `"low"` → `Simple("low")`
@@ -954,7 +954,7 @@ impl ReasoningLevelEntry {
 
 /// Reject retired `supported_reasoning_levels` key on ModelConfig at serde
 /// boundary. Presence triggers a migration error directing users to the
-/// unified `reasoning_levels` table (ADR-034).
+/// unified `reasoning_levels` table.
 fn reject_retired_supported_reasoning_levels<'de, D>(
     deserializer: D,
 ) -> Result<Vec<String>, D::Error>
@@ -1301,7 +1301,7 @@ impl ModelConfig {
             .collect()
     }
 
-    /// This Model's *own* reasoning table (ADR-034 §2).
+    /// This Model's *own* reasoning table.
     /// `None` means the Model declares no table — it may still inherit the bound
     /// provider's table via `Config::effective_reasoning_levels`.
     pub fn own_reasoning_levels(&self) -> Option<&[ReasoningLevelEntry]> {
@@ -1912,7 +1912,7 @@ impl Config {
                 }
             }
         }
-        // ADR-034 §5: a frontend model may inherit its vocabulary from at most one
+        // A frontend model may inherit its vocabulary from at most one
         // bound provider. Two bound providers that each declare `reasoning_levels`
         // have incompatible vocabularies; the fallback would silently apply one
         // provider's table to the other. Split into two frontend IDs instead.
@@ -1995,7 +1995,7 @@ impl Config {
     }
 
     /// The reasoning vocabulary that actually applies to a frontend model:
-    /// its own table, else the table of its unique bound provider (ADR-034 §2).
+    /// its own table, else the table of its unique bound provider.
     /// `None` means nothing is declared → no gating, identity passthrough.
     ///
     /// Config validation rejects more than one tabled provider per frontend, so the
@@ -2525,7 +2525,7 @@ fn validate_model_reasoning(
     model: &ModelConfig,
     effective_levels: Option<&[ReasoningLevelEntry]>,
 ) -> Result<()> {
-    // Validate the unified reasoning_levels table (ADR-034).
+    // Validate the unified reasoning_levels table.
     if let Some(table) = &model.reasoning_levels {
         if table.is_empty() {
             bail!(
@@ -2536,7 +2536,7 @@ fn validate_model_reasoning(
             .map_err(|err| anyhow::anyhow!("model {model_id} reasoning_levels {err}"))?;
     }
     // default_reasoning_level must be an active level of the *effective* table — the
-    // Model's own table, or the one it inherits from its bound provider (ADR-034 §2).
+    // Model's own table, or the one it inherits from its bound provider.
     if let Some(default) = &model.default_reasoning_level
         && let Some(table) = effective_levels
         && !table.iter().any(|entry| entry.level() == *default)
@@ -2550,7 +2550,7 @@ fn validate_model_reasoning(
             "model {model_id} default_reasoning_level {default:?} is not in reasoning_levels; allowed: {allowed}"
         );
     }
-    // default_think=true requires default_reasoning_level (ADR-034 §3).
+    // default_think=true requires default_reasoning_level.
     // force_think=true without default_reasoning_level is allowed: it means
     // "thinking always on, no level control" (e.g. Claude extended thinking).
     if model.default_think == Some(true) && model.default_reasoning_level.is_none() {
@@ -2569,7 +2569,7 @@ fn validate_model_reasoning(
             );
         }
     }
-    // Chat off-dialect whitelist (ADR-024): unknown formats
+    // Chat off-dialect whitelist: unknown formats
     // are rejected here, never silently mapped to a standard expression.
     if let Some(format) = &model.chat_reasoning_off_format
         && format != "enable-thinking"
@@ -2590,7 +2590,7 @@ fn validate_model_reasoning(
     if force_off && model.default_think == Some(true) {
         bail!("model {model_id} force_no_think=true conflicts with default_think=true");
     }
-    // force_no_think + default_reasoning_level is VALID (ADR-034):
+    // force_no_think + default_reasoning_level is VALID:
     // two independent knobs — force_no_think overrides thinking strategy,
     // default_reasoning_level sets the default effort when thinking is on.
     // Capability/strategy contradictions.
@@ -2615,7 +2615,7 @@ fn validate_model_reasoning(
     Ok(())
 }
 
-/// Validate the unified reasoning_levels table (ADR-034).
+/// Validate the unified reasoning_levels table.
 fn validate_reasoning_levels_table(table: &[ReasoningLevelEntry]) -> Result<()> {
     let mut seen = std::collections::BTreeSet::new();
     for entry in table {
@@ -2856,7 +2856,7 @@ impl ExecutionPlan {
 /// `$XDG_CONFIG_HOME/llm-proxy/config.toml`, falling back to
 /// `$HOME/.config/llm-proxy/config.toml` when `XDG_CONFIG_HOME` is unset.
 ///
-/// ADR-027 puts the config file and the OAuth account store in the same
+/// The config file and the OAuth account store share the same
 /// `XDG_CONFIG_HOME` category, so this must resolve under the same root as
 /// `auth::storage::default_state_path`. An earlier version read `$HOME`
 /// directly, which silently split the two whenever `XDG_CONFIG_HOME` was set.
@@ -4066,7 +4066,7 @@ url = "https://api.deepseek.com/v1/chat/completions"
                 |m| {
                     m.force_think = Some(true);
                     m.force_no_think = Some(true);
-                    m.default_reasoning_level = Some("low".to_string()); // satisfy ADR-034
+                    m.default_reasoning_level = Some("low".to_string()); // required when thinking is enabled
                 },
                 "are both true",
             ),
@@ -4084,7 +4084,7 @@ url = "https://api.deepseek.com/v1/chat/completions"
                 |m| {
                     m.force_no_think = Some(true);
                     m.default_think = Some(true);
-                    m.default_reasoning_level = Some("low".to_string()); // satisfy ADR-034
+                    m.default_reasoning_level = Some("low".to_string()); // required when thinking is enabled
                 },
                 "conflicts with default_think=true",
             ),
@@ -4102,7 +4102,7 @@ url = "https://api.deepseek.com/v1/chat/completions"
                 |m| {
                     m.supports_thinking = Some(false);
                     m.default_think = Some(true);
-                    m.default_reasoning_level = Some("low".to_string()); // satisfy ADR-034
+                    m.default_reasoning_level = Some("low".to_string()); // required when thinking is enabled
                 },
                 "supports_thinking=false conflicts with default_think=true",
             ),

@@ -1652,7 +1652,7 @@ pub fn model_with_supported_protocols(
     } else {
         Vec::new()
     };
-    // Build the unified reasoning_levels table (ADR-034).
+    // Build the unified reasoning_levels table.
     let reasoning_levels = if let Some(mappings) = defaults.reasoning_level_map {
         Some(
             mappings
@@ -1746,7 +1746,7 @@ mod tests {
             },
         );
         // Deepseek thinking format auto-detects levels (excluding "none"/"off")
-        // into the unified reasoning_levels table (ADR-034).
+        // into the unified reasoning_levels table.
         assert!(
             deepseek_model
                 .reasoning_levels

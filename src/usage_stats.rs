@@ -67,7 +67,7 @@ pub fn extract_cache_tokens(usage: &serde_json::Value) -> (Option<i64>, Option<i
 
 /// A single usage record
 ///
-/// ADR-038 四组划分：计量（tokens）+ 归属（model/provider/endpoint/token）+ 体验（latency/status）+ 判定（truncated/reason）。
+/// 四组划分：计量（tokens）+ 归属（model/provider/endpoint/token）+ 体验（latency/status）+ 判定（truncated/reason）。
 /// `truncated` 与 `truncation_reason` 属"判定"组——请求固有的结果标记。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 
@@ -109,7 +109,7 @@ pub struct UsageRecord {
     /// Terminal status of the request ("completed", "upstream_interrupted", "client_disconnected", "upstream_error")
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
-    /// Whether the output was truncated (ADR-038 判定组).
+    /// Whether the output was truncated (判定组).
     #[serde(default)]
     pub truncated: bool,
     /// Truncation reason: "max_tokens", "content_filter", or "other".
@@ -122,7 +122,7 @@ pub struct UsageRecord {
     /// as `latency_ms`: non-streaming = response headers arrival; streaming =
     /// first upstream chunk arrival.
     /// `None` when the measurement point was not reachable (e.g., auth failure before send).
-    /// Belongs to the "experience" group alongside `latency_ms` (ADR-038).
+    /// Belongs to the "experience" group alongside `latency_ms`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ttfb_ms: Option<u64>,
     /// Leaf target model when the request went through Model Routing.
@@ -197,7 +197,7 @@ impl UsageRecord {
         self
     }
 
-    /// Attach truncation information (ADR-038 判定组).
+    /// Attach truncation information (判定组).
     /// `reason` should be "max_tokens", "content_filter", or "other".
     pub fn with_truncation(mut self, truncated: bool, reason: Option<String>) -> Self {
         self.truncated = truncated;
@@ -205,7 +205,7 @@ impl UsageRecord {
         self
     }
 
-    /// Attach the time-to-first-byte measurement (ADR-038 "experience" group).
+    /// Attach the time-to-first-byte measurement ("experience" group).
     pub fn with_ttfb(mut self, ttfb_ms: Option<u64>) -> Self {
         self.ttfb_ms = ttfb_ms;
         self

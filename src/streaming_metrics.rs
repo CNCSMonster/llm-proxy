@@ -3,7 +3,7 @@
 //! 8 process-level atomic counters: 2 categories (stream / non-stream) × 4 dimensions
 //! (request count, response bytes, input tokens, output tokens).
 //!
-//! Per ADR-038 Q3 these are aggregate counters — no per-request breakdown, no persistence.
+//! These are aggregate counters — no per-request breakdown, no persistence.
 //! Output: tracing events (log-aggregatable, cross-restart faithful).
 //!
 //! `UsageRecord` schema is untouched (`git diff --stat src/usage_stats.rs` stays empty).
